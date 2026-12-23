@@ -1,17 +1,25 @@
 import sys
 from logging.config import fileConfig
+from pathlib import Path
 
-from sqlalchemy import engine_from_config, pool
 from alembic import context
+from sqlalchemy import engine_from_config, pool
 
-sys.path.insert(0, r"C:\Users\My Computer\Desktop\PP-42")
+BASE_DIR = Path(__file__).resolve().parents[1]
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
-from lecture25.models import Base, Book, Reader  # noqa: E402, F401
+from lecture29.core.config import settings  # noqa: E402
+from lecture29.core.database import Base  # noqa: E402
+from lecture29.models.user import User  # noqa: E402, F401
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
+
+sync_url = settings.database_url.replace("+asyncpg", "+psycopg2")
+config.set_main_option("sqlalchemy.url", sync_url.replace("%", "%%"))
 
 target_metadata = Base.metadata
 
